@@ -1,6 +1,10 @@
 node_modules/
 .env
+.env.*
+!.env.example
 sessions/
+.wwebjs_cache/
+.wwebjs_auth/
 uploads/
 .DS_Store
 npm-debug.log*
