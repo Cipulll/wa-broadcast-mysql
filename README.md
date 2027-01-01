@@ -39,7 +39,7 @@ Aplikasi backend Node.js untuk mengelola user, kontak, koneksi WhatsApp, dan bro
 
 ## Prasyarat
 
-- Node.js LTS
+- Node.js 20+
 - MySQL Server aktif
 - Browser/OS yang dapat menjalankan Puppeteer/WhatsApp Web
 - Akses ke terminal/CLI
@@ -54,21 +54,31 @@ Aplikasi backend Node.js untuk mengelola user, kontak, koneksi WhatsApp, dan bro
 npm install
 ```
 
-4. Buat file `.env` di root project dan sesuaikan konfigurasi berikut:
+4. Salin `.env.example` menjadi `.env`, lalu isi konfigurasinya:
+
+```bash
+cp .env.example .env
+```
 
 ```env
 PORT=3000
 DB_HOST=localhost
 DB_USER=root
-DB_PASSWORD=
-DB_NAME=wa-engine-db
-JWT_SECRET=your_super_secret_key
+DB_PASSWORD=<password-mysql-anda>
+DB_NAME=wa_engine_db
+JWT_SECRET=<string-acak-yang-panjang>
+CORS_ORIGIN=
 ```
+
+`JWT_SECRET` wajib diisi string acak yang panjang (misalnya hasil
+`openssl rand -hex 32`); server menolak login dan request terautentikasi
+bila kosong. `CORS_ORIGIN` hanya perlu diisi bila frontend berjalan di
+origin lain (pisahkan beberapa origin dengan koma).
 
 5. Pastikan database MySQL sudah dibuat. Jika belum, buat database secara manual:
 
 ```sql
-CREATE DATABASE wa-engine-db;
+CREATE DATABASE wa_engine_db;
 ```
 
 6. Jalankan aplikasi:
@@ -77,7 +87,7 @@ CREATE DATABASE wa-engine-db;
 npm start
 ```
 
-Untuk mode development dengan auto-reload:
+Untuk mode development dengan auto-reload bawaan Node.js:
 
 ```bash
 npm run dev
@@ -120,8 +130,18 @@ npm run dev
 
 ## Catatan Penting
 
-- File `.env` berisi konfigurasi sensitif, jangan di-share secara publik.
+- File `.env` berisi konfigurasi sensitif, jangan di-share atau di-commit
+  secara publik. Folder `sessions/` berisi sesi login WhatsApp dan juga
+  tidak boleh di-commit. Bila keduanya pernah ter-commit ke repository
+  publik, anggap isinya bocor: ganti password database dan `JWT_SECRET`,
+  lalu logout/unlink sesi WhatsApp lama dari HP.
 - Folder `sessions/` dan `uploads/` dibuat saat runtime.
+- Hanya ada satu sesi WhatsApp bersama untuk seluruh user: user yang
+  login dapat melihat status/QR dan mengirim broadcast dari nomor yang
+  sama, sedangkan kontak dan riwayat broadcast tetap terpisah per user.
+  Jangan berikan akun ke orang yang tidak boleh memakai nomor tersebut.
+- Import kontak menerima file CSV maksimal 1 MB / 1000 baris dengan
+  header `name,phone`.
 - Proses broadcast berjalan secara asinkron dan dapat memakan waktu tergantung jumlah kontak dan delay yang dikonfigurasi.
 
 ## Lisensi

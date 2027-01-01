@@ -1,12 +1,12 @@
 {
   "name": "wa-broadcast-mysql",
   "version": "1.0.0",
-  "description": "",
+  "description": "Backend Node.js untuk mengelola kontak dan broadcast WhatsApp dengan MySQL dan JWT",
   "main": "index.js",
   "scripts": {
-  "start": "node index.js",
-  "dev": "nodemon --ignore sessions/ --ignore uploads/ index.js"
-},
+    "start": "node index.js",
+    "dev": "node --watch-path=index.js --watch-path=db.js --watch-path=whatsapp.js --watch-path=routes --watch-path=middleware --watch-path=utils --watch-path=public index.js"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -23,5 +23,8 @@
     "qrcode": "^1.5.4",
     "qrcode-terminal": "^0.12.0",
     "whatsapp-web.js": "^1.34.7"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

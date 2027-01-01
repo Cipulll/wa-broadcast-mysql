@@ -1,4 +1,15 @@
-const API_URL = "http://localhost:3000/api";
+// Relatif terhadap origin dashboard, agar tetap jalan di port/host mana pun.
+const API_URL = "/api";
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[ch]);
+}
 let authMode = "login"; // Mode default: 'login' atau 'register'
 let loadedContacts = [];
 let loadedHistory = [];
@@ -184,10 +195,10 @@ async function loadContacts() {
       .map(
         (c) => `
             <tr class="border-b text-xs">
-                <td class="p-2 font-medium">${c.name}</td>
-                <td class="p-2 text-gray-600">${c.phone.replace("@c.us", "")}</td>
+                <td class="p-2 font-medium">${escapeHtml(c.name)}</td>
+                <td class="p-2 text-gray-600">${escapeHtml(String(c.phone).replace("@c.us", ""))}</td>
                 <td class="p-2 text-center">
-                    <button type="button" onclick="handleDeleteContact(${c.id})" class="text-red-500 hover:text-red-700 font-bold">✕</button>
+                    <button type="button" onclick="handleDeleteContact(${Number(c.id)})" class="text-red-500 hover:text-red-700 font-bold">✕</button>
                 </td>
             </tr>
         `,
@@ -315,13 +326,13 @@ function renderHistoryGrid(historyData) {
       (h) => `
         <div class="bg-white p-4 rounded-xl shadow border">
             <div class="flex justify-between items-start mb-2">
-                <h4 class="font-bold text-base text-gray-800">${h.title}</h4>
-                <span class="px-2 py-0.5 text-xs font-semibold rounded ${h.status === "COMPLETED" ? "bg-emerald-100 text-emerald-800" : "bg-blue-100 text-blue-800"}">${h.status}</span>
+                <h4 class="font-bold text-base text-gray-800">${escapeHtml(h.title)}</h4>
+                <span class="px-2 py-0.5 text-xs font-semibold rounded ${h.status === "COMPLETED" ? "bg-emerald-100 text-emerald-800" : "bg-blue-100 text-blue-800"}">${escapeHtml(h.status)}</span>
             </div>
             <p class="text-xs text-gray-500 mb-3">${new Date(h.created_at).toLocaleString("id-ID")}</p>
             <div class="flex justify-between items-center border-t pt-3">
-                <span class="text-xs font-semibold text-gray-600">${h.total_contacts} Contacts</span>
-                <button type="button" onclick="openDetailModal(${h.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded text-xs font-semibold">Show Detail</button>
+                <span class="text-xs font-semibold text-gray-600">${Number(h.total_contacts) || 0} Contacts</span>
+                <button type="button" onclick="openDetailModal(${Number(h.id)})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded text-xs font-semibold">Show Detail</button>
             </div>
         </div>
     `,
@@ -356,11 +367,11 @@ async function openDetailModal(id) {
       .map(
         (l) => `
             <tr class="border-b">
-                <td class="p-2 font-medium">${l.customer_name || "-"}</td>
-                <td class="p-2">${l.phone}</td>
+                <td class="p-2 font-medium">${escapeHtml(l.customer_name || "-")}</td>
+                <td class="p-2">${escapeHtml(l.phone)}</td>
                 <td class="p-2 text-gray-500">${l.sent_at ? new Date(l.sent_at).toLocaleString("id-ID") : "-"}</td>
-                <td class="p-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${l.status === "SUCCESS" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}">${l.status}</span></td>
-                <td class="p-2 text-red-500 text-[10px]">${l.keterangan || "-"}</td>
+                <td class="p-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${l.status === "SUCCESS" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}">${escapeHtml(l.status)}</span></td>
+                <td class="p-2 text-red-500 text-[10px]">${escapeHtml(l.keterangan || "-")}</td>
             </tr>
         `,
       )

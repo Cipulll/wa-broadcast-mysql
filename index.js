@@ -12,9 +12,15 @@ const verifyToken = require("./middleware/auth");
 const app = express();
 
 // 1. MIDDLEWARE PARSER (Wajib di paling atas)
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// Dashboard disajikan dari origin yang sama, jadi CORS hanya dibuka untuk
+// origin yang secara eksplisit didaftarkan di CORS_ORIGIN (pisah koma).
+const corsOrigins = (process.env.CORS_ORIGIN || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+app.use(cors({ origin: corsOrigins.length ? corsOrigins : false }));
+app.use(express.json({ limit: "1mb" }));
+app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
 // 2. REGISTER ROUTES API (Wajib SEBELUM static files)
 app.use("/api/auth", authRoutes);
@@ -27,6 +33,10 @@ app.get("/api/profile", verifyToken, (req, res) => {
     message: "Akses berhasil ke data rahasia!",
     userData: req.user,
   });
+});
+
+app.use("/api", (req, res) => {
+  res.status(404).json({ message: "Endpoint tidak ditemukan" });
 });
 
 // 3. SAJIKAN FOLDER PUBLIC (Taruh di bagian paling bawah route)

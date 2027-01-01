@@ -45,7 +45,7 @@
             >
             <input
               type="text"
-              id="authUsername"
+              id="authUsername" autocomplete="username"
               placeholder="Masukkan username"
               required
               class="w-full p-2.5 border rounded-lg text-sm focus:outline-emerald-500"
@@ -58,7 +58,7 @@
             >
             <input
               type="password"
-              id="authPassword"
+              id="authPassword" autocomplete="current-password"
               placeholder="Masukkan password"
               required
               class="w-full p-2.5 border rounded-lg text-sm focus:outline-emerald-500"
@@ -212,15 +212,6 @@
               </button>
             </div>
 
-            <label class="block text-sm font-semibold mb-1"
-              >Upload Image (Optional)</label
-            >
-            <input
-              type="file"
-              id="broadcastImage"
-              accept="image/*"
-              class="w-full text-xs text-gray-500 mb-4 file:mr-2 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:bg-gray-100"
-            />
           </div>
 
           <div>
