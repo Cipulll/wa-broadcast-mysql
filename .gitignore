@@ -9,3 +9,7 @@ uploads/
 .DS_Store
 npm-debug.log*
 *.log
+
+# kunci privat
+*.pem
+*.key
